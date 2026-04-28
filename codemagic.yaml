@@ -1,0 +1,29 @@
+workflows:
+  upload-ipa-to-appstore:
+    name: Upload IPA to App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: rhcapp  # 对应 Integrations 里配置的 key 名称
+    environment:
+      vars:
+        IPA_URL: "https://dev.rhcev.com/ios/rhc.ipa"
+        APPLE_ID: "14706180287@163.com"
+    scripts:
+      - name: Install Codemagic CLI tools
+        script: pip3 install codemagic-cli-tools
+
+      - name: Download IPA from server
+        script: |
+          curl -L "$IPA_URL" -o /tmp/rhc.ipa
+          echo "Downloaded IPA:"
+          ls -lh /tmp/rhc.ipa
+
+      - name: Upload IPA to App Store Connect
+        script: |
+          app-store-connect publish \
+            --path /tmp/rhc.ipa \
+            --apple-id "$APPLE_ID" \
+            --max-build-processing-wait 20
+    artifacts:
+      - /tmp/rhc.ipa
